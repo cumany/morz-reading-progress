@@ -1,9 +1,19 @@
 {
   "id": "morz.reading-progress",
-  "name": "阅读进度",
-  "version": "1.0.0",
-  "description": "在状态栏显示当前文档的阅读进度和剩余时间。",
+  "name": "Reading progress",
+  "nameI18n": {
+    "zh": "阅读进度"
+  },
+  "version": "1.0.1",
+  "description": "Show reading progress and remaining time in the status bar.",
+  "descriptionI18n": {
+    "zh": "在状态栏显示当前文档的阅读进度和剩余时间。"
+  },
+  "category": "navigation",
   "author": "Morz",
   "sdk": 1,
-  "permissions": ["workspace", "settings"]
+  "permissions": [
+    "workspace",
+    "settings"
+  ]
 }

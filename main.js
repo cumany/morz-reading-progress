@@ -7,6 +7,8 @@ const DEFAULTS = { display: "percent", readingSpeed: 300 };
 
 module.exports = {
   async activate(ctx) {
+    // 新宿主按界面语言取插件自带译文；旧宿主没有 ctx.i18n 时维持中文
+    const t = (key, en, zh) => ctx.i18n?.t(key, { en, zh }) ?? zh;
     let settings = { ...DEFAULTS };
     let words = 0;
     let hasDocument = false;
@@ -39,7 +41,9 @@ module.exports = {
       const percent = Math.round(progress * 100);
       if (settings.display === "percent") return `${percent}%`;
       const minutes = remainingMinutes(progress);
-      const time = minutes <= 1 ? "不到 1 分钟" : `剩 ${minutes} 分钟`;
+      const time = minutes <= 1
+        ? t("reading.timeUnderMinute", "Less than 1 min", "不到 1 分钟")
+        : t("reading.timeLeft", "{count} min left", "剩 {count} 分钟").replace("{count}", String(minutes));
       return settings.display === "time" ? time : `${percent}% · ${time}`;
     };
 
@@ -61,16 +65,24 @@ module.exports = {
 
     ctx.settings.defineSchema([
       {
-        key: "display", label: "显示方式", type: "select",
-        options: [["percent", "仅百分比"], ["both", "百分比 + 剩余时间"], ["time", "仅剩余时间"]],
+        key: "display", label: t("reading.display", "Display", "显示方式"), type: "select",
+        options: [
+          ["percent", t("reading.percentOnly", "Percentage only", "仅百分比")],
+          ["both", t("reading.both", "Percentage + remaining time", "百分比 + 剩余时间")],
+          ["time", t("reading.timeOnly", "Remaining time only", "仅剩余时间")],
+        ],
         value: DEFAULTS.display,
       },
-      { key: "readingSpeed", label: "阅读速度（字/分钟）", type: "number", min: 60, max: 2000, value: DEFAULTS.readingSpeed },
+      {
+        key: "readingSpeed",
+        label: t("reading.speed", "Reading speed (characters/min)", "阅读速度（字/分钟）"),
+        type: "number", min: 60, max: 2000, value: DEFAULTS.readingSpeed,
+      },
     ]);
 
     bar = ctx.ui.statusBar({
       text: render,
-      title: "阅读进度 · 点击切换显示方式",
+      title: t("reading.title", "Reading progress · click to change display", "阅读进度 · 点击切换显示方式"),
       onClick: () => void cycleDisplay(),
     });
 
@@ -97,21 +109,21 @@ module.exports = {
 
     ctx.ui.command({
       id: "jump-start",
-      name: "跳到文首",
+      name: t("reading.jumpStart", "Jump to start", "跳到文首"),
       run: () => {
         try { ctx.active.scrollTo(0); } catch { /* 没有打开的文档 */ }
       },
     });
     ctx.ui.command({
       id: "jump-end",
-      name: "跳到文末",
+      name: t("reading.jumpEnd", "Jump to end", "跳到文末"),
       run: () => {
         try { ctx.active.scrollTo(ctx.active.text().length); } catch { /* 没有打开的文档 */ }
       },
     });
     ctx.ui.command({
       id: "cycle-display",
-      name: "切换显示方式",
+      name: t("reading.cycle", "Change display mode", "切换显示方式"),
       run: () => void cycleDisplay(),
     });
   },
